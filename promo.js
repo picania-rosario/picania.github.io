@@ -4,6 +4,7 @@
    - dias: 0=Dom 1=Lun 2=Mar 3=Mié 4=Jue 5=Vie 6=Sáb
    - desde / hasta: hora de Argentina (HH:MM)
    - activa: false para apagarla sin borrarla
+   - fin: fecha y hora en que se saca para siempre (opcional)
    ========================================================== */
 const PROMOS = [
   {
@@ -13,6 +14,7 @@ const PROMOS = [
     dias: [4, 5],
     desde: "00:00",
     hasta: "15:30",
+    fin: "2026-12-04T17:00:00-03:00",
   },
 ];
 
@@ -30,8 +32,10 @@ const PROMOS = [
   // Para probar en cualquier momento: agregar ?promo al link
   const forzar = new URLSearchParams(location.search).has("promo");
 
+  const vencida = (p) => p.fin && Date.now() >= new Date(p.fin).getTime();
+
   const promo = PROMOS.find((p) =>
-    p.activa && (forzar || (p.dias.includes(dia) && ahora >= aMin(p.desde) && ahora <= aMin(p.hasta)))
+    p.activa && !vencida(p) && (forzar || (p.dias.includes(dia) && ahora >= aMin(p.desde) && ahora <= aMin(p.hasta)))
   );
   if (!promo) return;
 
