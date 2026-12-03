@@ -9,7 +9,7 @@
 const PROMOS = [
   {
     activa: true,
-    imagen: "promos/almuerzo-jue-vie.jpg",
+    imagen: "promos/almuerzo-ejecutivo.jpg",
     alt: "Almuerzos de jueves y viernes en Picaña",
     dias: [4, 5],
     desde: "00:00",
