@@ -241,3 +241,64 @@ body {
   font-weight: 700;
   margin-bottom: 2px;
 }
+
+/* ===========================
+   VENTANA PROMO
+   =========================== */
+.promo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(27, 48, 89, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.promo-overlay.visible {
+  opacity: 1;
+}
+
+.promo-box {
+  position: relative;
+  width: min(420px, 100%, calc((100dvh - 60px) * 0.5625));
+  opacity: 0.94;
+  transform: scale(0.96);
+  transition: transform 0.25s ease;
+}
+
+.promo-overlay.visible .promo-box {
+  transform: scale(1);
+}
+
+.promo-box img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.promo-close {
+  position: absolute;
+  top: -14px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-color);
+  background: var(--accent-color);
+  color: var(--bg-color);
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
