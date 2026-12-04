@@ -276,11 +276,43 @@ body {
   transform: scale(1);
 }
 
-.promo-box img {
-  display: block;
-  width: 100%;
+.promo-viewport {
+  overflow: hidden;
   border-radius: 6px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.promo-track {
+  display: flex;
+  touch-action: pan-y;
+}
+
+.promo-box img {
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  user-select: none;
+}
+
+.promo-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.promo-dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+}
+
+.promo-dots button.activo {
+  background: #fff;
 }
 
 .promo-close {

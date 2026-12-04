@@ -16,7 +16,27 @@ const PROMOS = [
     hasta: "15:30",
     fin: "2026-12-04T17:00:00-03:00",
   },
+  {
+    // Carrusel: varias imágenes que pasan solas
+    activa: true,
+    imagenes: ["promos/abrimos-domingo-6.jpg", "promos/abrimos-lunes-7.jpg"],
+    alt: "Picaña abre domingo 6 y lunes 7 por la noche",
+    dias: [0, 1, 2, 3, 4, 5, 6],
+    desde: "00:00",
+    hasta: "23:59",
+    fin: "2026-12-07T00:00:00-03:00",
+  },
+  {
+    activa: true,
+    imagen: "promos/abrimos-lunes-7.jpg",
+    alt: "Picaña abre el lunes 7 por la noche",
+    dias: [1],
+    desde: "00:00",
+    hasta: "23:59",
+    fin: "2026-12-08T00:00:00-03:00",
+  },
 ];
+
 
 (function () {
   // Hora actual en Argentina, sin importar la zona del celular
@@ -43,16 +63,24 @@ const PROMOS = [
   overlay.className = "promo-overlay";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
+  const imagenes = promo.imagenes || [promo.imagen];
+  const esCarrusel = imagenes.length > 1;
   overlay.innerHTML = `
     <div class="promo-box">
       <button class="promo-close" aria-label="Cerrar">&times;</button>
-      <img src="${promo.imagen}" alt="${promo.alt}" draggable="false" />
+      <div class="promo-viewport">
+        <div class="promo-track">
+          ${imagenes.map((src) => `<img src="${src}" alt="${promo.alt}" draggable="false" />`).join("")}
+        </div>
+      </div>
+      ${esCarrusel ? `<div class="promo-dots">${imagenes.map((_, i) => `<button aria-label="Ver imagen ${i + 1}"${i === 0 ? ' class="activo"' : ""}></button>`).join("")}</div>` : ""}
     </div>`;
 
   const cerrar = () => {
     overlay.classList.remove("visible");
     setTimeout(() => overlay.remove(), 250);
     document.removeEventListener("keydown", onKey);
+    clearInterval(auto);
   };
   const onKey = (e) => { if (e.key === "Escape") cerrar(); };
 
@@ -61,8 +89,53 @@ const PROMOS = [
   });
   document.addEventListener("keydown", onKey);
 
-  // Arrastrar hacia el costado para cerrar (celular)
   const box = overlay.querySelector(".promo-box");
+  const track = overlay.querySelector(".promo-track");
+  const dots = overlay.querySelectorAll(".promo-dots button");
+  let actual = 0, auto = null;
+
+  const irA = (i) => {
+    actual = (i + imagenes.length) % imagenes.length;
+    track.style.transition = "transform 0.45s ease";
+    track.style.transform = `translateX(${-actual * 100}%)`;
+    dots.forEach((d, j) => d.classList.toggle("activo", j === actual));
+  };
+  const reiniciarAuto = () => {
+    clearInterval(auto);
+    if (esCarrusel) auto = setInterval(() => irA(actual + 1), 4000);
+  };
+
+  if (esCarrusel) {
+    dots.forEach((d, i) => d.addEventListener("click", (e) => { e.stopPropagation(); irA(i); reiniciarAuto(); }));
+    reiniciarAuto();
+
+    // Deslizar con el dedo para pasar de imagen
+    let sx = null, sy = 0, mx = 0, horiz = null;
+    track.addEventListener("touchstart", (e) => {
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; mx = 0; horiz = null;
+      track.style.transition = "none";
+      clearInterval(auto);
+    }, { passive: true });
+    track.addEventListener("touchmove", (e) => {
+      if (sx === null) return;
+      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (horiz === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horiz = Math.abs(dx) > Math.abs(dy);
+      if (!horiz) return;
+      e.preventDefault();
+      mx = dx;
+      track.style.transform = `translateX(calc(${-actual * 100}% + ${mx}px))`;
+    }, { passive: false });
+    track.addEventListener("touchend", () => {
+      if (sx === null) return;
+      sx = null;
+      if (horiz && Math.abs(mx) > 50) irA(actual + (mx < 0 ? 1 : -1));
+      else irA(actual);
+      reiniciarAuto();
+    });
+  }
+
+  // Arrastrar hacia el costado para cerrar (celular, solo con una imagen)
+  if (!esCarrusel) {
   let x0 = null, y0 = 0, dx = 0, t0 = 0, horizontal = null;
   box.addEventListener("touchstart", (e) => {
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
@@ -94,6 +167,7 @@ const PROMOS = [
       overlay.style.opacity = "";
     }
   });
+  }
 
   const img = overlay.querySelector("img");
   img.addEventListener("load", () => requestAnimationFrame(() => overlay.classList.add("visible")));
