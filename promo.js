@@ -8,7 +8,7 @@
    ========================================================== */
 const PROMOS = [
   {
-    activa: true,
+    activa: false,
     imagen: "promos/almuerzo-ejecutivo.jpg",
     alt: "Almuerzos de jueves y viernes en Picaña",
     dias: [4, 5],
